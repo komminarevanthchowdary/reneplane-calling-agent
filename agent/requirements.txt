@@ -1,0 +1,4 @@
+# Realtime Pipecat upgrade path only — the Node simulation demo needs none of this.
+pipecat-ai[deepgram,elevenlabs,openai,silero,websocket]>=0.0.60
+fastapi>=0.115
+uvicorn>=0.32
