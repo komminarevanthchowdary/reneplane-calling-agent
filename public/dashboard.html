@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reneplane Calling Agent — Agent Speech Dashboard</title>
+<style>
+:root{--navy:#1E3A89;--cyan:#22d3ee;--bg:#050b1f;--card:rgba(11,23,56,.92);--line:#1e3a89;--text:#eaf2ff;--muted:#9db4dd;--green:#34d399;--amber:#fbbf24;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:radial-gradient(1000px 520px at 85% -10%,#164e7a,transparent),radial-gradient(760px 520px at 0 110%,#1E3A89,transparent),var(--bg);color:var(--text)}
+.wrap{max-width:1240px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;gap:12px;align-items:center}.mark{width:44px;height:44px;position:relative}.mark i{position:absolute;inset:6px 14px;background:linear-gradient(180deg,var(--cyan),var(--navy));transform:skewX(-18deg);border-radius:6px}.mark i:nth-child(2){left:20px;opacity:.55}.mark i:nth-child(3){left:26px;opacity:.3}
+h1{margin:0;font-size:25px;font-style:italic}h1 span{color:var(--cyan)}.sub{color:var(--muted);font-size:13px}
+.pill{border:1px solid var(--cyan);color:var(--cyan);padding:7px 13px;border-radius:999px;font-size:12px;text-decoration:none}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:18px}@media(max-width:920px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,rgba(30,58,137,.55),var(--card));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);margin-bottom:18px}
+.card h3{margin:2px 0 12px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--cyan)}
+.orb{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--cyan) 35%,var(--navy) 78%);box-shadow:0 0 45px rgba(34,211,238,.55);animation:pulse 2.2s infinite;flex:0 0 auto}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.now{display:flex;gap:18px;align-items:center}@media(max-width:560px){.now{flex-direction:column;text-align:center}}
+#nowLine{font-size:clamp(19px,3vw,27px);line-height:1.45;font-weight:600}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}.tag b{color:var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#07122e;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}.stat b{display:block;font-size:27px;color:var(--cyan)}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#transcript{height:300px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:86%;padding:10px 13px;border-radius:15px;line-height:1.45;font-size:14px}.agent{align-self:flex-start;background:#10265c;border:1px solid var(--line)}.user{align-self:flex-end;background:#0e4a5f;border:1px solid #155e75}
+.msg b{display:block;font-size:10px;color:var(--cyan);margin-bottom:3px;letter-spacing:.06em}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(30,58,137,.6);vertical-align:top}th{color:var(--muted);font-weight:600}
+.out-booked{color:var(--green)}.out-optout{color:var(--red)}.out-callback,.out-send-details{color:var(--amber)}
+details{border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:9px;background:rgba(7,18,46,.65)}
+summary{cursor:pointer;font-weight:700;color:var(--cyan)}details .line{margin:11px 0}details .line b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+details .line p{margin:0;line-height:1.55;font-size:14.5px}
+input{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#07122e;color:var(--text);margin-bottom:12px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55}.warn{color:var(--amber)}
+button{border:1px solid var(--cyan);background:transparent;color:var(--cyan);padding:8px 14px;border-radius:999px;cursor:pointer}
+</style></head><body><div class="wrap">
+<header><div class="logo"><div class="mark"><i></i><i></i><i></i></div>
+<div><h1>RENE<span>PLANE</span> CALLING AGENT</h1><div class="sub">Agent Speech Dashboard — exactly what the agent says, live. Purely online agency in India · AI disclosed on every call.</div></div></div>
+<div style="display:flex;gap:9px;flex-wrap:wrap"><a class="pill" href="/">← Dialer</a><span class="pill" id="livePill">connecting…</span></div></header>
+<div class="grid"><div>
+<section class="card"><h3>🎙 Agent is saying now</h3>
+<div class="now"><div class="orb" aria-hidden="true"></div><div>
+<div id="nowLine">Waiting for a call… Open the dialer, enter a number, press Dial — the agent's live line appears here.</div>
+<div class="meta"><span class="tag">Stage <b id="mStage">—</b></span><span class="tag">Intent / action <b id="mAction">—</b></span><span class="tag">Outcome <b id="mOutcome">—</b></span><span class="tag">Call <b id="mCall">—</b></span></div>
+<p><button id="speakBtn">🔊 Hear this line</button></p>
+</div></div></section>
+<section class="card"><h3>Live transcript — agent vs client</h3>
+<div id="transcript"><div class="msg agent"><b>AI AGENT</b>Transcript will stream here in real time (Server-Sent Events).</div></div></section>
+<section class="card"><h3>Recent calls</h3>
+<div style="overflow:auto"><table><thead><tr><th>Time</th><th>Number</th><th>Lead</th><th>Goal</th><th>Status</th><th>Outcome</th><th>Next step</th></tr></thead>
+<tbody id="callsBody"><tr><td colspan="7" class="note">No calls yet.</td></tr></tbody></table></div></section>
+</div><div>
+<section class="card"><h3>Call stats</h3><div class="stats">
+<div class="stat"><b id="sTotal">0</b><span>Total</span></div>
+<div class="stat"><b id="sConnected">0</b><span>Connected</span></div>
+<div class="stat"><b id="sBooked">0</b><span>Booked</span></div>
+<div class="stat"><b id="sOptout">0</b><span>Opt-outs</span></div></div>
+<p class="note" id="providerNote">Checking provider…</p></section>
+<section class="card"><h3>📜 Script library — everything the agent can say</h3>
+<input id="scriptSearch" placeholder="Search the script… (price, busy, audit)">
+<div id="scriptBox"><p class="note">Loading script from the live brain (/api/script)…</p></div>
+<p class="note" id="scriptNote"></p></section>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id); let scriptData=null,lastLine='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setNow(text,stage,action,callId){lastLine=text;$('nowLine').textContent='“'+text+'”';
+ if(stage)$('mStage').textContent=stage; if(action)$('mAction').textContent=action; if(callId)$('mCall').textContent=String(callId).slice(0,8)+'…';}
+function addMsg(role,text){const d=document.createElement('div');d.className='msg '+(role==='agent'?'agent':'user');
+ d.innerHTML='<b>'+(role==='agent'?'AI AGENT':'CLIENT')+'</b>';d.appendChild(document.createTextNode(text));
+ $('transcript').appendChild(d);$('transcript').scrollTop=1e9;}
+$('speakBtn').onclick=()=>{if(lastLine&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastLine);u.lang='en-IN';speechSynthesis.speak(u)}};
+async function refreshCalls(){try{const j=await(await fetch('/api/calls')).json();const calls=j.calls||[];
+ $('sTotal').textContent=calls.length;
+ $('sConnected').textContent=calls.filter(c=>['connected','ended'].includes(c.status)||(c.transcript||[]).length).length;
+ $('sBooked').textContent=calls.filter(c=>(c.outcome||c.summary?.outcome)==='booked').length;
+ $('sOptout').textContent=calls.filter(c=>(c.outcome||c.summary?.outcome)==='optout').length;
+ $('callsBody').innerHTML=calls.length?calls.slice().reverse().map(c=>{const o=c.outcome||c.summary?.outcome||'—';
+  return '<tr><td>'+esc(new Date(c.createdAt).toLocaleTimeString())+'</td><td>'+esc(c.to)+'</td><td>'+esc([c.lead?.name,c.lead?.business].filter(Boolean).join(' · ')||'—')+'</td><td>'+esc(c.goal)+'</td><td>'+esc(c.status)+'</td><td class="out-'+esc(o)+'">'+esc(o)+'</td><td>'+esc(c.summary?.nextStep||'—')+'</td></tr>'}).join('')
+  :'<tr><td colspan="7" class="note">No calls yet.</td></tr>';
+ const last=calls[calls.length-1];
+ if(last){$('mOutcome').textContent=last.outcome||last.summary?.outcome||last.status;
+  const agentLines=(last.transcript||[]).filter(t=>t.role==='agent');
+  if(agentLines.length&&!lastLine)setNow(agentLines[agentLines.length-1].text,last.state,last.outcome,last.id);}
+}catch(e){$('providerNote').innerHTML='<span class="warn">API not reachable.</span> On a static host (e.g. Cloudflare Pages) this dashboard needs the Node server for live data — see DEPLOYMENT.md.'}}
+function renderScript(filter=''){if(!scriptData)return;const f=filter.toLowerCase();
+ $('scriptBox').innerHTML=scriptData.stages.map(st=>{const lines=st.lines.filter(l=>!f||(l.label+' '+l.text).toLowerCase().includes(f));
+  if(!lines.length)return '';
+  return '<details '+(f?'open':'')+'><summary>'+esc(st.title)+'</summary>'+lines.map(l=>'<div class="line"><b>'+esc(l.label)+'</b><p>'+esc(l.text)+'</p></div>').join('')+'</details>'}).join('')||'<p class="note">No script lines match.</p>';}
+$('scriptSearch').addEventListener('input',e=>renderScript(e.target.value));
+fetch('/api/script').then(r=>r.json()).then(j=>{scriptData=j;$('scriptNote').textContent=j.note||'';renderScript();
+ const first=j.stages?.[0]?.lines?.[0]; if(first&&!lastLine)setNow(first.text,'disclosure','continue',null);})
+ .catch(()=>{$('scriptBox').innerHTML='<p class="note warn">Could not load /api/script — start the Node server (node server/src/index.js).</p>'});
+fetch('/api/config').then(r=>r.json()).then(j=>{
+ $('providerNote').innerHTML='Provider: <b>'+esc(j.providers.selected)+'</b>'+(j.providers.selected==='simulation'?' (demo — no real phone rings)':'')+' · Brain: '+esc(j.providers.llm)+' · Admin token: '+(j.auth?.adminTokenRequired?'required ✓':'<span class="warn">not set (demo mode)</span>');
+}).catch(()=>{});
+try{const es=new EventSource('/api/events');
+ es.addEventListener('hello',()=>{$('livePill').textContent='● LIVE'});
+ es.addEventListener('transcript',e=>{const d=JSON.parse(e.data);addMsg(d.role,d.text);
+  if(d.role==='agent')setNow(d.text,d.state,d.action,d.callId);refreshCalls();});
+ es.addEventListener('call',e=>{const d=JSON.parse(e.data);if(d.call){$('mOutcome').textContent=d.call.outcome||d.summary?.outcome||d.call.status;$('mStage').textContent=d.call.state||'—';}refreshCalls();});
+ es.addEventListener('optout',()=>refreshCalls());
+ es.onerror=()=>{$('livePill').textContent='○ reconnecting…'};
+}catch(e){$('livePill').textContent='○ offline'}
+refreshCalls();setInterval(refreshCalls,15000);
+</script></body></html>
