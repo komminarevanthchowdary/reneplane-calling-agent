@@ -190,3 +190,26 @@ test('exotel: dial without keys errors and places no call', async () => {
     () => providers.dialExotel({ id: 'c5', to: '+919876543210' }, {}),
     /Exotel not configured.*No real call was placed/);
 });
+
+test('zero-cost live-call page is served with AI disclosure and no phone number', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'live-call.html'), 'utf8');
+  assert.match(html, /AI assistant/);
+  assert.match(html, /purely online/);
+  assert.match(html, /Powered by Reneplane/);
+  assert.match(html, /₹4,999/);
+  assert.doesNotMatch(html, /\+91[\s-]?\d{10}/);
+  const { server } = require('../server/src/index');
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const port = server.address().port;
+    const res = await fetch(`http://127.0.0.1:${port}/live-call`);
+    assert.strictEqual(res.status, 200);
+    const body = await res.text();
+    assert.match(body, /Talk to the agent/);
+    assert.match(body, /AI assistant/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
