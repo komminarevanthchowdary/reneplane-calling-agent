@@ -41,8 +41,9 @@ MIT licensed — use it, fork it, sell with it.
   allowlist, security headers, body-size limit, structured JSON logs, Twilio webhook
   signature verification, `/health` + `/ready`, graceful shutdown.
 - **Zero npm dependencies** — Node 20 built-ins only. No `npm install`, ever.
-- **Realtime voice upgrade path** — Pipecat (open-source) streaming pipeline in
-  `agent/pipecat_bot.py` for natural, interruptible conversation.
+- **Exotel AgentStream voice bot** — `agent/agentstream_bot.py`: bidirectional
+  WebSocket audio, VAD + barge-in, faster-whisper STT, Piper TTS (all free).
+  Pipecat pipeline in `agent/pipecat_bot.py` remains an alternative path.
 - **Free deployment** — Render free, Cloudflare Pages, Oracle Cloud Always Free VM,
   Cloudflare Tunnel. Step-by-step in **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
@@ -59,8 +60,9 @@ MIT licensed — use it, fork it, sell with it.
                           simulation (₹0 demo) │ exotel / plivo / twilio (paid)
                                                ▼
                                         📱 Client's phone
-                          provider webhooks ──▶ /voice/* (Say + Gather loop)
-                          upgrade: Pipecat WebSocket streaming (agent/)
+                          Exotel AgentStream wss ──▶ agent/agentstream_bot.py
+                          (Whisper STT ─▶ brain ─▶ Piper TTS, barge-in)
+                          Plivo/Twilio webhooks ──▶ /voice/* (Say + Gather loop)
 ```
 
 ## 🚀 Quickstart — local demo in 2 minutes (₹0)
@@ -126,25 +128,47 @@ Full click-by-click guide: **[DEPLOYMENT.md](DEPLOYMENT.md)**
 | **Oracle Cloud Always Free VM** | ₹0 | **24/7 production** (card for verification only) |
 | Laptop + Cloudflare Tunnel | ₹0 | First real test call |
 
-## 📞 Going live with real calls
+## 📞 Going live with real calls — Exotel AgentStream
 
-1. Create ONE provider account — **Exotel** recommended for India (Indian numbers,
-   DLT/140-series support, rupee billing); Plivo/Twilio also supported.
-2. Complete KYC; get a caller ID. Promotional calls in India: **DLT registration +
-   140-series number**, DND scrubbing, declare AI/automated calling to your operator.
-3. Copy `.env.example` → `.env`, fill provider keys, set:
+**Full click-by-click guide: [EXOTEL_GO_LIVE.md](EXOTEL_GO_LIVE.md)** — signup,
+KYC, plan prices, DLT/140-series, env vars, test-call checklist, troubleshooting.
+
+How it works: the server dials via Exotel `Calls/connect` with
+`StreamUrl=wss://YOUR_HOST/agentstream?sample-rate=8000` +
+`StreamType=bidirectional`. On answer, Exotel streams call audio over that
+WebSocket to **`agent/agentstream_bot.py`** (free stack: faster-whisper STT →
+salesman brain via this server → Piper TTS), with barge-in/interruption support.
+
+1. Create the **Exotel** account (India), complete KYC, pick a plan
+   (checked 2026-12-19: Dabbler ₹9,999/5 months, Startup ~₹6,000, +18% GST;
+   per-minute rates are plan-dependent and AI/AgentStream is quote-only —
+   confirm with sales). Plivo/Twilio adapters also exist.
+2. Ask Exotel to enable **AgentStream/Voicebot**, provision a **140-series**
+   promotional caller ID, complete **DLT registration**, DND scrubbing, and
+   **A2P (AI/automated calling) declaration** to your operator.
+3. Deploy Node server + bot on a host that keeps WebSockets open 24/7 —
+   **Oracle Cloud Always Free** recommended (Render free sleeps; laptop +
+   Cloudflare Tunnel for the first test). See [DEPLOYMENT.md](DEPLOYMENT.md).
+4. Copy `.env.example` → `.env`, fill keys, set:
    ```bash
    CALL_PROVIDER=exotel
    PUBLIC_BASE_URL=https://YOUR_DOMAIN
    ADMIN_TOKEN=<long-random-secret>
    CORS_ORIGINS=https://YOUR_DOMAIN
    ENFORCE_CALLING_HOURS=true
+   EXOTEL_API_HOST=api.in.exotel.com
+   EXOTEL_STREAM_URL=wss://YOUR_DOMAIN/agentstream?sample-rate=8000
+   EXOTEL_RECORD=false
+   EXOTEL_TIME_LIMIT=300
    ```
-4. Paste webhook URLs into the provider (see DEPLOYMENT.md for each provider):
-   `https://YOUR_DOMAIN/voice/exotel` · `/voice/plivo` · `/voice/twilio`, status
-   callback `https://YOUR_DOMAIN/voice/status`.
-5. Restart; verify `GET /api/config` shows your provider `ready: true`, no warnings.
-6. **Test call to your own number first** — disclosure, price, booking, opt-out.
+   (`EXOTEL_STREAM_URL` may be omitted — it is then derived from
+   `PUBLIC_BASE_URL`. Legacy applet mode exists only behind
+   `EXOTEL_USE_FLOW_URL=true`; it is not the AI voice path.)
+5. Start both processes (`node server/src/index.js` +
+   `python3 agent/agentstream_bot.py`); verify `GET /api/config` shows
+   exotel `ready: true`, mode `agentstream`, no warnings.
+6. **Test call to your own number first** — disclosure, price, booking,
+   opt-out, dashboard transcript (checklist in EXOTEL_GO_LIVE.md).
    Then call only consented clients, 9:00–19:00 IST.
 
 ## ⚖️ India compliance checklist (floor, not legal advice)
