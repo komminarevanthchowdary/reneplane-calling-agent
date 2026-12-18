@@ -1,0 +1,30 @@
+{
+  "description": "Reneplane Calling Agent \u2014 open-source AI salesman calling agent (simulation + Exotel/Plivo/Twilio, Agent Speech Dashboard, India compliance gates, free deployment).",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "name": "reneplane-calling-agent",
+  "private": false,
+  "scripts": {
+    "start": "node server/src/index.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check server/src/index.js && node --check server/src/brain.js"
+  },
+  "version": "1.1.0",
+  "homepage": "https://github.com/komminarevanthchowdary/reneplane-calling-agent",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/komminarevanthchowdary/reneplane-calling-agent.git"
+  },
+  "keywords": [
+    "ai-calling-agent",
+    "voice-agent",
+    "sales",
+    "exotel",
+    "plivo",
+    "twilio",
+    "pipecat",
+    "india"
+  ]
+}
