@@ -1,0 +1,26 @@
+services:
+  calling-agent:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      # simulation = demo, no real calls. Switch only after provider setup (README).
+      CALL_PROVIDER: ${CALL_PROVIDER:-simulation}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      ENFORCE_CALLING_HOURS: ${ENFORCE_CALLING_HOURS:-false}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
+      PLIVO_AUTH_ID: ${PLIVO_AUTH_ID:-}
+      PLIVO_AUTH_TOKEN: ${PLIVO_AUTH_TOKEN:-}
+      PLIVO_FROM_NUMBER: ${PLIVO_FROM_NUMBER:-}
+      EXOTEL_API_KEY: ${EXOTEL_API_KEY:-}
+      EXOTEL_API_TOKEN: ${EXOTEL_API_TOKEN:-}
+      EXOTEL_ACCOUNT_SID: ${EXOTEL_ACCOUNT_SID:-}
+      EXOTEL_CALLER_ID: ${EXOTEL_CALLER_ID:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-60}
+    restart: unless-stopped
