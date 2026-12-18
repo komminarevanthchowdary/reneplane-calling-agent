@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reneplane — Talk to our AI assistant (free live call)</title>
+<meta name="description" content="Talk live in your browser with Reneplane's AI assistant. No phone call, no charge. Reneplane is a purely online web, AI and digital marketing agency in India.">
+<style>
+:root{--navy:#1E3A89;--cyan:#22d3ee;--bg:#050b1f;--text:#eaf2ff;--muted:#9db4dd}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#123a8a,var(--bg));color:var(--text);min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;padding:18px 0 6px}
+.logo{font-weight:800;font-style:italic;font-size:30px;color:#fff}
+.logo span{color:var(--cyan)}
+.sub{color:var(--muted);margin-top:6px;font-size:15px;line-height:1.5}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(34,211,238,.35);border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 0 40px rgba(34,211,238,.12)}
+.orb{width:130px;height:130px;border-radius:50%;margin:8px auto;background:radial-gradient(circle at 35% 35%,#7dd3fc,var(--navy) 60%,#081233);box-shadow:0 0 50px rgba(34,211,238,.55);display:flex;align-items:center;justify-content:center;font-size:44px}
+.orb.speaking{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.status{text-align:center;color:var(--muted);min-height:22px}
+.talk{display:block;width:100%;padding:18px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--navy),#0ea5e9);color:#fff;font-size:20px;font-weight:800;cursor:pointer;margin-top:14px}
+.end{background:#1f2937}
+#transcript{margin-top:16px;display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto}
+.msg{padding:11px 14px;border-radius:14px;line-height:1.45;max-width:88%}
+.agent{background:rgba(30,58,137,.75);align-self:flex-start;border:1px solid rgba(34,211,238,.4)}
+.client{background:rgba(255,255,255,.1);align-self:flex-end}
+.who{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid rgba(34,211,238,.5);background:transparent;color:var(--text);border-radius:999px;padding:9px 13px;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:12px}
+input{flex:1;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#081233;color:#fff;font-size:16px;min-width:0}
+.send{padding:13px 18px;border:0;border-radius:12px;background:var(--cyan);color:#04263b;font-weight:800;cursor:pointer}
+.mic{padding:13px 16px;border-radius:12px;border:1px solid rgba(34,211,238,.5);background:transparent;color:#fff;cursor:pointer}
+.summary{display:none;margin-top:16px;padding:14px;border-radius:14px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.45);line-height:1.5}
+footer{text-align:center;color:var(--muted);margin-top:22px;font-size:13px;line-height:1.6}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">Rene<span>plane</span></div>
+  <div class="sub">Talk live with our AI assistant — free, in your browser.<br>
+  Reneplane is a purely online web, AI &amp; digital marketing agency in India.</div>
+</header>
+<div class="card">
+  <div class="orb" id="orb">🎙️</div>
+  <div class="status" id="status">Tap Talk. The assistant will introduce itself as AI first.</div>
+  <button class="talk" id="talkBtn">▶ Talk to the agent</button>
+  <button class="talk end" id="endBtn" style="display:none">End call</button>
+  <div id="transcript" aria-live="polite"></div>
+  <div class="chips" id="chips" style="display:none">
+    <button class="chip">Yes, tell me more</button>
+    <button class="chip">How much does it cost?</button>
+    <button class="chip">Book a free audit</button>
+    <button class="chip">I am busy, call later</button>
+    <button class="chip">We already have an agency</button>
+    <button class="chip">Not interested</button>
+  </div>
+  <div class="row" id="replyRow" style="display:none">
+    <button class="mic" id="micBtn" title="Speak">🎤</button>
+    <input id="reply" placeholder="Type your reply…" autocomplete="off">
+    <button class="send" id="sendBtn">Send</button>
+  </div>
+  <div class="summary" id="summary"></div>
+</div>
+<footer>
+  Powered by Reneplane · This is an AI assistant, not a human.<br>
+  Prefer a human? Reply to the message that sent you this link.<br>
+  <a href="/">Dialer</a> · <a href="/dashboard">Agent Speech Dashboard</a>
+</footer>
+</div>
+<script>
+'use strict';
+var history=[], state=null, started=false, ended=false;
+var orb=document.getElementById('orb'), statusEl=document.getElementById('status'), transcript=document.getElementById('transcript');
+function addMsg(who,text){
+  var d=document.createElement('div'); d.className='msg '+(who==='agent'?'agent':'client');
+  d.innerHTML='<div class="who">'+(who==='agent'?'Reneplane AI assistant':'You')+'</div>';
+  d.appendChild(document.createTextNode(text)); transcript.appendChild(d);
+  transcript.scrollTop=transcript.scrollHeight;
+}
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text); u.lang='en-IN';
+    var vs=speechSynthesis.getVoices();
+    var v=vs.filter(function(x){return /en[-_]IN/i.test(x.lang)})[0]||vs.filter(function(x){return /^en/i.test(x.lang)})[0];
+    if(v)u.voice=v;
+    u.onstart=function(){orb.classList.add('speaking')};
+    u.onend=u.onerror=function(){orb.classList.remove('speaking')};
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function fallback(message){
+  var m=(message||'').toLowerCase();
+  if(!message) return {reply:"Hello, I am an AI assistant calling from Reneplane, a purely online web, AI and digital marketing agency in India. Is this a good time for a 2-minute conversation about growing your business online?",action:'disclosure',state:'discovery'};
+  if(/not interested|stop|no thanks/.test(m)) return {reply:"Understood, thank you for your time. I will note that you do not want further contact. Goodbye.",action:'optout',state:'ended'};
+  if(/busy|later/.test(m)) return {reply:"No problem at all. When would be a better time — tomorrow morning or evening? We can also send details instead.",action:'callback',state:'close'};
+  if(/already|agency/.test(m)) return {reply:"That is great. Many businesses still take our free audit as a second opinion on Google Maps and search visibility. Shall I book that free audit for you?",action:'pitch',state:'close'};
+  if(/price|cost|charge|how much/.test(m)) return {reply:"Our Map Citation Sprint is Starter ₹4,999, Growth ₹9,999, and Monthly ₹14,999. The first step is a completely free audit, so you can decide after seeing the report. Shall I book that free audit for you?",action:'pitch',state:'close'};
+  if(/book|audit|yes|go ahead|ok/.test(m)) return {reply:"Perfect. I have noted your interest in the free audit. Our team will follow up on the same channel that sent you this link. Thank you!",action:'booked',state:'ended'};
+  return {reply:"Thank you. Reneplane helps local businesses get found on Google Maps and search, build websites, and run digital marketing — fully online, anywhere in India. Would a free audit of your online presence be useful?",action:'pitch',state:'close'};
+}
+async function turn(message){
+  if(message){ addMsg('client',message); history.push({role:'client',text:message}); }
+  statusEl.textContent='Agent is thinking…';
+  var out=null;
+  try{
+    var r=await fetch('/api/simulate/turn',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({goal:'map-citation',language:'en',history:history,message:message||'',state:state})});
+    if(r.ok){ var j=await r.json(); if(j&&j.reply) out=j; }
+  }catch(e){}
+  if(!out) out=fallback(message);
+  state=out.state||state;
+  addMsg('agent',out.reply); history.push({role:'agent',text:out.reply});
+  speak(out.reply);
+  statusEl.textContent='Your turn — speak, type, or tap a reply.';
+  if(['optout','booked'].includes(out.action)) endCall(out.action);
+}
+function endCall(action){
+  if(ended)return; ended=true;
+  document.getElementById('chips').style.display='none';
+  document.getElementById('replyRow').style.display='none';
+  document.getElementById('endBtn').style.display='none';
+  var s=document.getElementById('summary'); s.style.display='block';
+  s.textContent = action==='booked'
+    ? '✅ Summary: Free audit interest noted. Reneplane will follow up on the channel that sent you this link. Thank you!'
+    : action==='optout'
+    ? 'Summary: Opt-out noted. We will not contact you again. Thank you for your time.'
+    : 'Summary: Call ended. Thank you for talking with Reneplane. Reply to our message anytime to continue.';
+  statusEl.textContent='Call ended.';
+}
+document.getElementById('talkBtn').onclick=function(){
+  if(started)return; started=true; this.style.display='none';
+  document.getElementById('endBtn').style.display='block';
+  document.getElementById('chips').style.display='flex';
+  document.getElementById('replyRow').style.display='flex';
+  turn('');
+};
+document.getElementById('endBtn').onclick=function(){ try{speechSynthesis.cancel()}catch(e){} endCall('ended'); };
+document.getElementById('sendBtn').onclick=function(){
+  var i=document.getElementById('reply'); var v=i.value.trim(); if(!v||ended)return; i.value=''; turn(v);
+};
+document.getElementById('reply').addEventListener('keydown',function(e){ if(e.key==='Enter')document.getElementById('sendBtn').click(); });
+document.querySelectorAll('.chip').forEach(function(c){ c.onclick=function(){ if(!ended)turn(c.textContent.trim()); }; });
+document.getElementById('micBtn').onclick=function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ statusEl.textContent='Microphone speech is not supported in this browser — please type or tap a reply.'; return; }
+  var rec=new SR(); rec.lang='en-IN'; rec.interimResults=false;
+  statusEl.textContent='Listening… speak now.';
+  rec.onresult=function(e){ var t=e.results[0][0].transcript; if(t&&!ended)turn(t); };
+  rec.onerror=function(){ statusEl.textContent='Could not hear that — please type or tap a reply.'; };
+  try{rec.start()}catch(e){}
+};
+if('speechSynthesis' in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
