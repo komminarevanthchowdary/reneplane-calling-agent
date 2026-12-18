@@ -117,3 +117,76 @@ test('env warnings: demo mode warns about ADMIN_TOKEN, never leaks secrets', () 
   assert.match(w2, /not fully configured/);
   assert.doesNotMatch(w2, /ADMIN_TOKEN not set/);
 });
+
+const EXOTEL_ENV = {
+  EXOTEL_API_KEY: 'test-key', EXOTEL_API_TOKEN: 'test-token',
+  EXOTEL_ACCOUNT_SID: 'test-sid', EXOTEL_CALLER_ID: '+911400000000',
+  PUBLIC_BASE_URL: 'https://calls.example.com',
+};
+test('exotel: AgentStream form derives wss StreamUrl, bidirectional, no applet Url', () => {
+  const form = providers.buildExotelForm({ id: 'c1', to: '+919876543210' }, EXOTEL_ENV);
+  assert.strictEqual(form.get('From'), '+919876543210');
+  assert.strictEqual(form.get('CallerId'), '+911400000000');
+  assert.strictEqual(form.get('StreamUrl'), 'wss://calls.example.com/agentstream?sample-rate=8000');
+  assert.strictEqual(form.get('StreamType'), 'bidirectional');
+  assert.strictEqual(form.get('Url'), null);
+  assert.strictEqual(form.get('StatusCallback'), 'https://calls.example.com/voice/status?callId=c1');
+  assert.strictEqual(form.get('Record'), null);
+  assert.strictEqual(form.get('TimeLimit'), null);
+});
+test('exotel: explicit StreamUrl, Record and TimeLimit env are honoured', () => {
+  const env = { ...EXOTEL_ENV, EXOTEL_STREAM_URL: 'wss://bot.example.com/agentstream',
+    EXOTEL_RECORD: 'true', EXOTEL_TIME_LIMIT: '300' };
+  const form = providers.buildExotelForm({ id: 'c2', to: '+919876543210' }, env);
+  assert.strictEqual(form.get('StreamUrl'), 'wss://bot.example.com/agentstream?sample-rate=8000');
+  assert.strictEqual(form.get('Record'), 'true');
+  assert.strictEqual(form.get('TimeLimit'), '300');
+  // A StreamUrl that already pins a sample rate is left untouched.
+  assert.strictEqual(
+    providers.exotelStreamUrl({ EXOTEL_STREAM_URL: 'wss://b.example.com/s?sample-rate=16000' }),
+    'wss://b.example.com/s?sample-rate=16000');
+});
+test('exotel: flow Url only when EXOTEL_USE_FLOW_URL=true', () => {
+  const form = providers.buildExotelForm({ id: 'c3', to: '+919876543210' },
+    { ...EXOTEL_ENV, EXOTEL_USE_FLOW_URL: 'true' });
+  assert.strictEqual(form.get('Url'), 'https://calls.example.com/voice/exotel?callId=c3');
+  assert.strictEqual(form.get('StreamUrl'), null);
+  assert.strictEqual(form.get('StreamType'), null);
+});
+test('exotel: status missing list reflects AgentStream requirements', () => {
+  const bare = providers.providerStatus({});
+  assert.strictEqual(bare.exotel.ready, false);
+  assert.ok(bare.exotel.missing.includes('EXOTEL_API_KEY'));
+  assert.ok(bare.exotel.missing.includes('EXOTEL_STREAM_URL or PUBLIC_BASE_URL'));
+  const noPublic = { ...EXOTEL_ENV }; delete noPublic.PUBLIC_BASE_URL;
+  assert.strictEqual(providers.providerStatus(noPublic).exotel.ready, false);
+  // Explicit StreamUrl alone (no PUBLIC_BASE_URL) is enough to dial.
+  assert.strictEqual(providers.providerStatus(
+    { ...noPublic, EXOTEL_STREAM_URL: 'wss://bot.example.com/agentstream' }).exotel.ready, true);
+  assert.strictEqual(providers.providerStatus(EXOTEL_ENV).exotel.ready, true);
+  assert.match(providers.providerStatus(EXOTEL_ENV).exotel.mode, /agentstream/);
+});
+test('exotel: dial posts form to api.in.exotel.com with basic auth (mock fetch)', async () => {
+  const realFetch = global.fetch;
+  let seen = null;
+  global.fetch = async (url, opts) => {
+    seen = { url, opts };
+    return { ok: true, status: 200, json: async () => ({ Call: { Sid: 'exo-1', Status: 'in-progress' } }) };
+  };
+  try {
+    const out = await providers.dialExotel({ id: 'c4', to: '+919876543210' }, EXOTEL_ENV);
+    assert.strictEqual(out.providerCallId, 'exo-1');
+    assert.strictEqual(seen.url, 'https://api.in.exotel.com/v1/Accounts/test-sid/Calls/connect.json');
+    assert.strictEqual(seen.opts.method, 'POST');
+    assert.match(seen.opts.headers.authorization, /^Basic /);
+    assert.strictEqual(seen.opts.headers['content-type'], 'application/x-www-form-urlencoded');
+    const sent = new URLSearchParams(String(seen.opts.body));
+    assert.strictEqual(sent.get('StreamType'), 'bidirectional');
+    assert.match(sent.get('StreamUrl'), /^wss:\/\//);
+  } finally { global.fetch = realFetch; }
+});
+test('exotel: dial without keys errors and places no call', async () => {
+  await assert.rejects(
+    () => providers.dialExotel({ id: 'c5', to: '+919876543210' }, {}),
+    /Exotel not configured.*No real call was placed/);
+});
