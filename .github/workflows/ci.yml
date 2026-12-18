@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Syntax check (zero dependencies — no npm install needed)
+        run: |
+          node --check server/src/index.js
+          node --check server/src/brain.js
+          node --check server/src/providers.js
+          node --check server/src/compliance.js
+          node --check server/src/voice.js
+      - name: Run tests
+        run: node --test tests/*.test.js
