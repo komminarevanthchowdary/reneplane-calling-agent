@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reneplane Calling Agent — Dialer</title>
+<style>
+:root{--navy:#1E3A89;--cyan:#22d3ee;--bg:#050b1f;--card:#0b1738;--line:#1e3a89;--text:#eaf2ff;--muted:#9db4dd}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#164e7a,transparent),radial-gradient(700px 500px at 0 110%,#1E3A89,transparent),var(--bg);color:var(--text)}
+.wrap{max-width:1180px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;gap:12px;align-items:center}.mark{width:44px;height:44px;position:relative}.mark i{position:absolute;inset:6px 14px;background:linear-gradient(180deg,var(--cyan),var(--navy));transform:skewX(-18deg);border-radius:6px;opacity:.9}.mark i:nth-child(2){left:20px;opacity:.55}.mark i:nth-child(3){left:26px;opacity:.3}
+h1{margin:0;font-size:26px;font-style:italic}h1 span{color:var(--cyan)}.sub{color:var(--muted);font-size:13px}
+.pill{border:1px solid var(--cyan);color:var(--cyan);padding:6px 12px;border-radius:999px;font-size:12px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;margin-top:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,rgba(30,58,137,.55),rgba(11,23,56,.9));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+label{font-size:12px;color:var(--muted);display:block;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#07122e;color:var(--text);font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pad button{padding:13px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:#0a1a42;color:var(--text);cursor:pointer}.pad button:hover{border-color:var(--cyan)}
+.dial{width:100%;margin-top:16px;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--navy),var(--cyan));color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.hang{width:100%;margin-top:9px;padding:12px;border-radius:999px;border:1px solid #f87171;background:transparent;color:#fca5a5;cursor:pointer}
+.row{display:flex;gap:9px}.row>*{flex:1}.check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:14px}.check input{width:auto;margin-top:2px}
+#status{font-size:13px;color:var(--cyan);min-height:20px;margin-top:10px;white-space:pre-wrap}
+.orb{width:92px;height:92px;margin:8px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--cyan) 35%,var(--navy) 75%);box-shadow:0 0 45px rgba(34,211,238,.55);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#transcript{height:330px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:4px}
+.msg{max-width:84%;padding:11px 14px;border-radius:16px;line-height:1.45;font-size:14px}.agent{align-self:flex-start;background:#10265c;border:1px solid var(--line)}.user{align-self:flex-end;background:#0e4a5f;border:1px solid #155e75}
+.msg b{display:block;font-size:11px;color:var(--cyan);margin-bottom:3px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.quick button{border:1px solid var(--line);background:#0a1a42;color:var(--text);padding:8px 11px;border-radius:999px;cursor:pointer;font-size:13px}
+.log{font-size:13px;color:var(--muted);white-space:pre-wrap;max-height:150px;overflow:auto}
+.warn{font-size:12px;color:#fbbf24;line-height:1.5}
+</style></head><body><div class="wrap">
+<header><div class="logo"><div class="mark"><i></i><i></i><i></i></div><div><h1>RENE<span>PLANE</span> CALLING AGENT</h1><div class="sub">Purely online web · AI · digital marketing agency in India — the agent discloses it is AI on every call.</div></div></div>
+<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><a class="pill" style="text-decoration:none" href="/dashboard">🎙 Agent Speech Dashboard →</a><div class="pill" id="providerPill">checking provider…</div></div></header>
+<div class="grid">
+<section class="card">
+<div class="orb" aria-hidden="true"></div>
+<label>Phone number (E.164)</label><input id="to" placeholder="+91 98XXX XXXXX" inputmode="tel">
+<div class="pad" id="pad"></div>
+<div class="row"><div><label>Client name</label><input id="name" placeholder="Priya"></div><div><label>Business</label><input id="business" placeholder="Priya Bakery"></div></div>
+<div class="row"><div><label>Goal</label><select id="goal"><option value="map-citation">Map Citation Sprint</option><option value="website">Website</option><option value="digital-marketing">Digital Marketing</option><option value="follow-up">Follow-up</option></select></div>
+<div><label>Language</label><select id="language"><option value="en">English</option><option value="hinglish">Hinglish</option></select></div></div>
+<label>Call type</label><select id="callType"><option value="promotional">Promotional</option><option value="transactional">Transactional</option><option value="service">Service / follow-up</option></select>
+<label class="check"><input type="checkbox" id="consent"><span>This person has consented to be contacted (required for promotional calls in India). Respect DND / opt-outs.</span></label>
+<label>Admin token (only if server has ADMIN_TOKEN set)</label><input id="adminToken" type="password" placeholder="Leave blank in demo" autocomplete="off">
+<button class="dial" id="dialBtn">● DIAL — AI takes over</button>
+<button class="hang" id="hangBtn">End call</button>
+<div id="status"></div>
+<p class="warn">Simulation mode rings no real phone. Real dialing activates only after a provider (Exotel / Plivo / Twilio), caller ID and public HTTPS webhook are configured — see README. India promotional calls need DLT registration + 140-series number.</p>
+</section>
+<section class="card">
+<h3 style="margin:2px 0">Live conversation</h3>
+<div id="transcript"><div class="msg agent"><b>AI AGENT</b>Enter a number and press Dial. In simulation / browser demo, reply below — by voice or text — and watch the salesman handle discovery, price, objections and the free-audit close.</div></div>
+<div class="quick" id="quick"></div>
+<div class="row"><input id="reply" placeholder="Type the client's reply…"><button class="dial" style="margin:0;flex:0 0 130px" id="sendBtn">Send</button></div>
+<div class="row" style="margin-top:9px"><button class="hang" style="border-color:var(--cyan);color:var(--cyan)" id="micBtn">🎙 Talk (browser voice)</button>
+<label class="check" style="margin:6px 0"><input type="checkbox" id="speak" checked><span>Speak agent replies aloud</span></label></div>
+<h3>Call log &amp; summary</h3><div class="log" id="log">No calls yet.</div>
+</section>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let callId=null,history=[],state=null;
+['1','2','3','4','5','6','7','8','9','+','0','⌫'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('to').value=c==='⌫'?$('to').value.slice(0,-1):$('to').value+c};$('pad').appendChild(b)});
+['Yes, go ahead','How much does it cost?','I am busy right now','We already have an agency','Send me details','Not interested, stop calling'].forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>sendReply(q);$('quick').appendChild(b)});
+function addMsg(role,text){const d=document.createElement('div');d.className='msg '+(role==='agent'?'agent':'user');d.innerHTML='<b>'+(role==='agent'?'AI AGENT':'CLIENT')+'</b>';d.appendChild(document.createTextNode(text));$('transcript').appendChild(d);$('transcript').scrollTop=1e9;history.push({role,text});
+ if(role==='agent'&&$('speak').checked&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=$('language').value==='hinglish'?'hi-IN':'en-IN';u.rate=1.02;speechSynthesis.speak(u)}}
+async function refreshLog(){try{const r=await fetch('/api/calls');const j=await r.json();$('log').textContent=j.calls.length?j.calls.map(c=>c.createdAt+' · '+c.to+' · '+c.provider+' · '+c.status+' · outcome: '+c.summary.outcome+' · next: '+c.summary.nextStep).join('\n'):'No calls yet.'}catch(e){}}
+fetch('/api/config').then(r=>r.json()).then(j=>{$('providerPill').textContent='Provider: '+j.providers.selected+(j.providers.selected==='simulation'?' (demo — no real calls)':'')+' · Brain: '+j.providers.llm}).catch(()=>{$('providerPill').textContent='Offline demo'});
+try{const es=new EventSource('/api/events');
+ es.addEventListener('transcript',e=>{const d=JSON.parse(e.data);if(d.callId===callId&&d.role==='agent')addMsg('agent',d.text);refreshLog()});
+ es.addEventListener('call',e=>{const d=JSON.parse(e.data);if(d.call&&d.call.id===callId)$('status').textContent='Status: '+d.call.status+(d.summary?' · Next: '+d.summary.nextStep:'');refreshLog()});
+}catch(e){}
+$('dialBtn').onclick=async()=>{$('status').textContent='Dialing…';history=[];state=null;$('transcript').innerHTML='';
+ const body={to:$('to').value.trim(),name:$('name').value,business:$('business').value,goal:$('goal').value,language:$('language').value,callType:$('callType').value,consent:$('consent').checked};
+ try{const r=await fetch('/api/calls',{method:'POST',headers:{'content-type':'application/json',...($('adminToken').value?{'x-admin-token':$('adminToken').value}:{})},body:JSON.stringify(body)});const j=await r.json();
+  if(!r.ok){$('status').textContent='⚠ '+((j.errors||[j.error]).join('\n'));return}
+  callId=j.call.id;$('status').textContent=(j.note||'')+((j.warnings&&j.warnings.length)?'\n⚠ '+j.warnings.join('\n'):'');
+ }catch(e){callId=null;$('status').textContent='Server not reachable — browser demo mode (no real call).';const open=await localTurn('');addMsg('agent',open.reply);state=open.state;}
+ refreshLog();};
+async function localTurn(message){const r=await fetch('/api/simulate/turn',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lead:{name:$('name').value,business:$('business').value},goal:$('goal').value,language:$('language').value,history,message,state})});return r.json()}
+async function sendReply(text){text=(text||$('reply').value).trim();if(!text)return;$('reply').value='';addMsg('user',text);
+ try{if(callId){const r=await fetch('/api/calls/'+callId+'/turn',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:text})});const j=await r.json();state=j.state;$('status').textContent='Outcome: '+(j.action||'')+' · Next: '+(j.summary?j.summary.nextStep:'');
+   setTimeout(()=>{const last=history[history.length-1];if(!last||last.role!=='agent'||last.text!==j.reply)addMsg('agent',j.reply)},350);
+  }else{const j=await localTurn(text);state=j.state;addMsg('agent',j.reply);$('status').textContent='Outcome: '+j.action}
+ }catch(e){addMsg('agent','(Demo brain unreachable — start the Node server: node server/src/index.js)')}
+ refreshLog();}
+$('sendBtn').onclick=()=>sendReply();
+$('reply').addEventListener('keydown',e=>{if(e.key==='Enter')sendReply()});
+$('hangBtn').onclick=async()=>{if(window.speechSynthesis)speechSynthesis.cancel();if(callId){await fetch('/api/calls/'+callId+'/hangup',{method:'POST'}).catch(()=>{})}$('status').textContent='Call ended.';refreshLog();};
+$('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('status').textContent='Speech recognition not supported in this browser — type or use quick replies.';return}
+ const rec=new SR();rec.lang=$('language').value==='hinglish'?'hi-IN':'en-IN';rec.interimResults=false;$('status').textContent='Listening… speak now';
+ rec.onresult=e=>sendReply(e.results[0][0].transcript);rec.onerror=()=>{$('status').textContent='Mic error — type instead.'};rec.start();};
+refreshLog();
+</script></body></html>
