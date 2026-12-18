@@ -1,0 +1,47 @@
+# Reneplane Calling Agent — ZERO-COST stack (₹0)
+# Agent (this repo) + Ollama local LLM. No API keys, no carrier, no billing.
+# Real phone calls are NOT included: use the browser live-call link (/live-call)
+# or add a paid provider later (EXOTEL_GO_LIVE.md). Trial credits only for tests.
+#
+# Usage:
+#   docker compose -f docker-compose.free.yml up --build
+#   docker compose -f docker-compose.free.yml exec ollama ollama pull llama3.2:3b
+#   open http://localhost:8787/live-call
+#
+# Needs ~8 GB RAM for the 3B model. Without Ollama the built-in rule brain
+# still answers, so the agent works even before the model download finishes.
+services:
+  agent:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      CALL_PROVIDER: simulation
+      PORT: "8787"
+      # Free local LLM. If unreachable/slow, server falls back to rule brain.
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: llama3.2:3b
+      ENFORCE_CALLING_HOURS: "false"
+      RATE_LIMIT_PER_MIN: "60"
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+  # Optional free voice models are NOT separate containers here, on purpose:
+  # - Speech-to-text: browser recognition (₹0) or faster-whisper inside
+  #   agent/agentstream_bot.py (pip install faster-whisper) for Exotel calls.
+  # - Text-to-speech: browser speechSynthesis (₹0) or Piper CLI locally
+  #   (https://github.com/rhasspy/piper) for the AgentStream bot.
+  # There is no single official Piper/Whisper Docker image we can honestly
+  # pin here, so we do not invent one. See ZERO_COST.md Mode B.
+
+volumes:
+  ollama-models:
