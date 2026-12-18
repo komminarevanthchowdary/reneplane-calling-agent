@@ -136,15 +136,26 @@ first test. Providers require a public **HTTPS** webhook URL.
 
 ## Going live with real calls (the paid part)
 
+> **Exotel users: follow [EXOTEL_GO_LIVE.md](EXOTEL_GO_LIVE.md)** — signup, KYC,
+> plan prices, AgentStream enablement, DLT/140-series, exact env vars, bot
+> startup, test-call checklist and troubleshooting. The summary below is the
+> short version. Note the hosting catch: live AgentStream needs a host that
+> keeps WebSockets open 24/7 — **Oracle Always Free (Path D)** recommended,
+> laptop + Tunnel (Path E) for the first test, **Render free (Path B) sleeps
+> and can miss the stream — demo only**.
+
 1. Create ONE provider account: **Exotel** (recommended for India) or Plivo or Twilio.
 2. Complete KYC, get a caller ID number. India promotional/sales calls need
    **DLT registration + a 140-series number**, DND scrubbing, and AI/automated-calling
    declaration to your operator. Service calls use the 160-series. (See README
    compliance checklist — this is a floor, not legal advice.)
 3. Put the keys in `.env` (never in git) and set `CALL_PROVIDER=exotel` (or plivo/twilio).
-4. Webhook URLs to paste into the provider (replace with your `PUBLIC_BASE_URL`):
-   - Exotel: flow/applet URL `https://YOUR_DOMAIN/voice/exotel`, status callback
-     `https://YOUR_DOMAIN/voice/status`
+4. URLs the provider will call (replace with your `PUBLIC_BASE_URL`):
+   - Exotel AgentStream: bot WebSocket `wss://YOUR_DOMAIN/agentstream?sample-rate=8000`
+     (set as `EXOTEL_STREAM_URL`, or derived from `PUBLIC_BASE_URL`), status callback
+     `https://YOUR_DOMAIN/voice/status`. Run `agent/agentstream_bot.py` behind
+     that path (reverse proxy/tunnel → port 8766). Legacy applet URL
+     `https://YOUR_DOMAIN/voice/exotel` is used only with `EXOTEL_USE_FLOW_URL=true`.
    - Plivo: answer URL `https://YOUR_DOMAIN/voice/plivo`, hangup URL
      `https://YOUR_DOMAIN/voice/status`
    - Twilio: voice webhook `https://YOUR_DOMAIN/voice/twilio`, status callback
@@ -168,6 +179,8 @@ first test. Providers require a public **HTTPS** webhook URL.
 | `RATE_LIMIT_PER_MIN` | No (60) | Max POST /api/* per IP per minute |
 | `MAX_BODY_BYTES` | No (65536) | Request body size limit |
 | `EXOTEL_*` / `PLIVO_*` / `TWILIO_*` | Real calls | Provider keys + caller ID (see `.env.example`) |
+| `EXOTEL_STREAM_URL` | Exotel live | Public `wss://…/agentstream?sample-rate=8000` of the voice bot (derived from `PUBLIC_BASE_URL` if unset) |
+| `EXOTEL_RECORD` / `EXOTEL_TIME_LIMIT` | No | Call recording on/off (default off) / per-call seconds cap (cost control) |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | No | Free local LLM brain via Ollama |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | No | Paid LLM brain (optional upgrade) |
 
