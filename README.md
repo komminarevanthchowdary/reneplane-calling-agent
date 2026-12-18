@@ -11,6 +11,15 @@ MIT licensed — use it, fork it, sell with it.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-green) ![Zero dependencies](https://img.shields.io/badge/npm%20dependencies-0-cyan)
 
+> ### 🆓 Zero-cost edition — start here
+> **No budget? Use [ZERO_COST.md](ZERO_COST.md).** Send clients a free
+> **browser live-call link** (`/live-call`) — they tap Talk and speak with the
+> agent, no phone number and no carrier. Self-host everything free with
+> Ollama + Whisper + Piper (`docker-compose.free.yml`), or try Dograh
+> self-host. Honest limit: real calls to client mobiles cannot be
+> permanently ₹0 in India — only browser links, trial credits, then paid
+> minutes. No free unlimited phone calling is claimed anywhere here.
+
 > ### 💸 Free vs paid — read this first
 > The **software, demo, dashboards, free-tier hosting, and AI models can be ₹0**
 > (built-in rule brain, browser speech, Ollama local LLM, Whisper STT, Piper/Kokoro TTS).
