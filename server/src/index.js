@@ -245,8 +245,9 @@ const server=http.createServer(async(req,res)=>{
       if(call){ call.status=b.CallStatus||b.Status||call.status; emit('call',{call:publicCall(call),summary:summaryOf(call)}); }
       return sendJson(res,200,{ok:true},req);
     }
-    if(req.method==='GET'&&(p==='/'||p==='/index.html'||p==='/dashboard'||p==='/dashboard.html')){
-      const file=path.join(__dirname,'..','..','public',(p.startsWith('/dashboard')?'dashboard.html':'index.html'));
+    if(req.method==='GET'&&(p==='/'||p==='/index.html'||p==='/dashboard'||p==='/dashboard.html'||p==='/live-call'||p==='/live-call.html')){
+      const page=p.startsWith('/dashboard')?'dashboard.html':(p.startsWith('/live-call')?'live-call.html':'index.html');
+      const file=path.join(__dirname,'..','..','public',page);
       fs.readFile(file,(err,data)=>{
         if(err){res.writeHead(500,securityHeaders(req));return res.end('public page missing');}
         res.writeHead(200,{'content-type':'text/html; charset=utf-8',...securityHeaders(req)}); res.end(data);
@@ -257,7 +258,7 @@ const server=http.createServer(async(req,res)=>{
 });
 if(require.main===module){
   for(const w of envWarnings()) log('warn','env_warning',{warning:w});
-  server.listen(PORT,()=>log('info','listening',{port:PORT,provider:process.env.CALL_PROVIDER||'simulation',dialer:'http://localhost:'+PORT+'/',dashboard:'http://localhost:'+PORT+'/dashboard',note:'simulation = no real calls'}));
+  server.listen(PORT,()=>log('info','listening',{port:PORT,provider:process.env.CALL_PROVIDER||'simulation',dialer:'http://localhost:'+PORT+'/',dashboard:'http://localhost:'+PORT+'/dashboard',liveCall:'http://localhost:'+PORT+'/live-call',note:'simulation = no real calls'}));
   const shutdown=(sig)=>{ log('info','shutdown',{signal:sig});
     for(const res of sseClients){ try{res.end();}catch(e){} }
     server.close(()=>process.exit(0));
