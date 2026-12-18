@@ -1,0 +1,25 @@
+# Render free web service — https://render.com (see DEPLOYMENT.md)
+# Free tier note: service sleeps after ~15 min idle and takes ~1 min to wake.
+# Fine for demo + outbound test calls; NOT ideal for inbound provider webhooks.
+services:
+  - type: web
+    name: reneplane-calling-agent
+    runtime: node
+    plan: free
+    buildCommand: echo "No build step — zero npm dependencies"
+    startCommand: node server/src/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: CALL_PROVIDER
+        value: simulation
+      - key: ENFORCE_CALLING_HOURS
+        value: "true"
+      # Set these in the Render dashboard (Environment tab), never in git:
+      # ADMIN_TOKEN, CORS_ORIGINS, PUBLIC_BASE_URL,
+      # EXOTEL_* / PLIVO_* / TWILIO_* when you go live.
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
