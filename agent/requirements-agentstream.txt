@@ -1,0 +1,11 @@
+# Reneplane Calling Agent — Exotel AgentStream bot (free/open-source stack)
+# Install: pip install -r agent/requirements-agentstream.txt
+websockets>=12.0
+# Free local speech-to-text (downloads a Whisper model on first use;
+# WHISPER_MODEL=tiny is fastest, base/small are more accurate).
+faster-whisper>=1.0
+# Free local text-to-speech — pick ONE:
+#   Piper (natural voice): pip install piper-tts, download a .onnx voice from
+#     https://huggingface.co/rhasspy/piper-voices, set PIPER_BIN + PIPER_MODEL.
+#   …or your OS package manager: apt install espeak-ng (robotic fallback).
+# piper-tts>=1.2
